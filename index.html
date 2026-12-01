@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b35">
+  <title>English Skills Quiz – Tiếng Anh mỗi ngày</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b28;
+      --muted: #61716d;
+      --paper: #f4f7f5;
+      --surface: #ffffff;
+      --line: #dce6e1;
+      --brand: #176b55;
+      --brand-dark: #10513f;
+      --brand-soft: #e7f3ed;
+      --good: #167346;
+      --good-bg: #e8f6ed;
+      --bad: #b43d3d;
+      --bad-bg: #fff0ef;
+      --focus: #e3a72f;
+      --shadow: 0 16px 48px rgba(24, 55, 45, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 22px;
+      background: radial-gradient(circle at 12% 0%, #e6f1eb 0, transparent 34%), var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    .shell { width: min(760px, 100%); margin: 0 auto; }
+    header { margin: 0 0 22px; }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--brand);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.35rem); line-height: 1.16; letter-spacing: -.035em; }
+    .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 1rem; }
+    .quiz-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .topline { padding: 22px 26px 18px; border-bottom: 1px solid var(--line); }
+    .meta { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .counter { font-weight: 750; font-size: .92rem; }
+    .score { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 9px; overflow: hidden; border-radius: 99px; background: #e9efec; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #176b55, #4caa7f); transition: width .25s ease; }
+    .content { padding: 28px 26px 26px; }
+    .level { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px; padding: 5px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-dark); font-size: .76rem; font-weight: 800; letter-spacing: .04em; }
+    h2 { margin: 0 0 22px; font-size: clamp(1.2rem, 3.5vw, 1.5rem); line-height: 1.42; letter-spacing: -.015em; }
+    .options { display: grid; gap: 11px; }
+    .option {
+      display: flex; width: 100%; min-height: 58px; align-items: center; gap: 13px;
+      padding: 12px 15px; border: 1.5px solid var(--line); border-radius: 13px;
+      background: #fff; color: var(--ink); text-align: left; font: inherit; cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, transform .15s ease;
+    }
+    .option:hover:not(:disabled) { border-color: #8ab9a5; background: #f8fcf9; transform: translateY(-1px); }
+    .option:disabled { cursor: default; opacity: 1; }
+    .letter {
+      display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center;
+      border: 1px solid #d7e2dc; border-radius: 9px; background: #f7faf8; color: #53645e;
+      font-size: .84rem; font-weight: 800;
+    }
+    .option.correct { border-color: #78bd91; background: var(--good-bg); color: #125b36; }
+    .option.correct .letter { border-color: #78bd91; background: #d4efdd; color: #125b36; }
+    .option.incorrect { border-color: #e4a09b; background: var(--bad-bg); color: #8e2e2e; }
+    .option.incorrect .letter { border-color: #e4a09b; background: #ffe0dd; color: #8e2e2e; }
+    .feedback { display: none; margin-top: 20px; padding: 16px 17px; border-radius: 13px; border: 1px solid var(--line); }
+    .feedback.show { display: block; }
+    .feedback.good { border-color: #b8dfc5; background: var(--good-bg); }
+    .feedback.bad { border-color: #efc3bf; background: var(--bad-bg); }
+    .feedback-title { margin: 0 0 5px; font-weight: 850; }
+    .feedback p:last-child { margin: 0; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+    .btn {
+      min-height: 46px; padding: 10px 20px; border: 0; border-radius: 11px;
+      background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn:disabled { cursor: not-allowed; opacity: .42; }
+    .btn.secondary { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .btn.secondary:hover { background: #f5f8f6; }
+    .result { display: none; padding: 34px 26px 30px; text-align: center; }
+    .result.show { display: block; }
+    .result-mark { display: grid; width: 66px; height: 66px; margin: 0 auto 15px; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 1.8rem; }
+    .result h2 { margin: 0 0 7px; }
+    .result-score { margin: 10px 0 4px; color: var(--brand-dark); font-size: clamp(2.7rem, 9vw, 4rem); font-weight: 900; line-height: 1.1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .result-note { max-width: 480px; margin: 10px auto 23px; color: var(--muted); }
+    .result-details { display: flex; justify-content: center; gap: 24px; margin: 0 0 24px; color: var(--muted); font-size: .92rem; }
+    .result-details strong { display: block; color: var(--ink); font-size: 1.2rem; }
+    footer { padding: 17px 8px 0; color: var(--muted); font-size: .82rem; text-align: center; }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 520px) {
+      body { padding: 20px 12px 16px; }
+      .topline { padding: 18px 18px 15px; }
+      .content { padding: 23px 18px 20px; }
+      .result { padding: 29px 18px 24px; }
+      .option { min-height: 56px; padding: 11px 12px; }
+      .actions .btn { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">Daily English practice</p>
+      <h1>English Skills Quiz</h1>
+      <p class="subtitle">Tiếng Anh mỗi ngày · Check your B1–B2 English skills</p>
+    </header>
+
+    <section class="quiz-card" aria-label="English skills quiz">
+      <div id="quizView">
+        <div class="topline">
+          <div class="meta">
+            <span class="counter" id="questionCounter">Question 1 of 10</span>
+            <span class="score" id="scoreText">Score: 0 / 10</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="content">
+          <span class="level" id="levelTag">B1 · Grammar</span>
+          <h2 id="questionText">Loading question…</h2>
+          <div class="options" id="options" role="group" aria-label="Answer choices"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite">
+            <p class="feedback-title" id="feedbackTitle"></p>
+            <p id="feedbackExplanation"></p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="nextButton" type="button" disabled>Next question →</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="result" id="resultView" aria-live="polite" aria-labelledby="resultHeading">
+        <div class="result-mark" aria-hidden="true">✓</div>
+        <h2 id="resultHeading">Quiz complete!</h2>
+        <p class="subtitle">Your final score</p>
+        <p class="result-score" id="finalScore">0/10</p>
+        <p class="result-note" id="resultNote"></p>
+        <div class="result-details">
+          <div><strong id="correctCount">0</strong>Correct</div>
+          <div><strong id="incorrectCount">10</strong>Incorrect</div>
+        </div>
+        <button class="btn" id="restartButton" type="button">Play again</button>
+      </section>
+    </section>
+
+    <footer>Ứng dụng minh họa phục vụ học tập.</footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const questions = [
+      {
+        level: "B1 · Grammar",
+        question: "If I _____ more free time, I would take up another language.",
+        options: ["have", "had", "will have", "would have"],
+        answer: 1,
+        explanation: "This is the second conditional: If + past simple, would + base form. It describes an unreal or hypothetical situation in the present."
+      },
+      {
+        level: "B1 · Vocabulary",
+        question: "The new policy is intended to _____ unnecessary delays in the application process.",
+        options: ["avoid", "prevent", "protect", "preserve"],
+        answer: 1,
+        explanation: "“Prevent delays” means to stop delays from happening. “Avoid” is possible in other contexts, but “prevent” is the best collocation here."
+      },
+      {
+        level: "B1 · Grammar",
+        question: "By the time we arrived at the station, the train _____.",
+        options: ["already left", "has already left", "had already left", "was already leaving"],
+        answer: 2,
+        explanation: "Use the past perfect for an action completed before another past event: the train had left before we arrived."
+      },
+      {
+        level: "B1–B2 · Functional English",
+        question: "You look busy. _____ I call you back in half an hour?",
+        options: ["Shall", "Must", "Need", "Would"],
+        answer: 0,
+        explanation: "“Shall I…?” is a natural way to make an offer or ask for a suggestion about what the speaker should do."
+      },
+      {
+        level: "B2 · Vocabulary",
+        question: "Although the evidence was limited, the researchers drew a _____ conclusion.",
+        options: ["cautious", "careless", "casual", "convenient"],
+        answer: 0,
+        explanation: "A “cautious conclusion” is one expressed carefully because the evidence is not strong or complete."
+      },
+      {
+        level: "B2 · Grammar",
+        question: "The report, _____ was published last week, has attracted considerable attention.",
+        options: ["that", "what", "which", "where"],
+        answer: 2,
+        explanation: "Use “which” in a non-defining relative clause to add information about “the report”. A comma marks the extra information."
+      },
+      {
+        level: "B1–B2 · Reading",
+        question: "Read the sentence: “Despite the heavy rain, the outdoor event went ahead as planned.” What does “went ahead” mean?",
+        options: ["Was cancelled", "Started earlier", "Continued as intended", "Moved indoors"],
+        answer: 2,
+        explanation: "“Go ahead” means to happen or proceed, even when there may be difficulties or reasons to stop."
+      },
+      {
+        level: "B2 · Grammar",
+        question: "I wish I _____ so much time worrying about things I cannot control.",
+        options: ["don't spend", "haven't spent", "wouldn't spend", "didn't spend"],
+        answer: 3,
+        explanation: "“I wish + past simple” expresses a desire for a present situation to be different. The speaker wishes they did not spend so much time worrying."
+      },
+      {
+        level: "B2 · Vocabulary",
+        question: "The team needs to _____ a balance between working efficiently and maintaining quality.",
+        options: ["strike", "hit", "beat", "knock"],
+        answer: 0,
+        explanation: "“Strike a balance” is the standard expression meaning to find an acceptable middle point between two priorities."
+      },
+      {
+        level: "B2 · Use of English",
+        question: "Not only _____ the deadline, but she also delivered work of exceptional quality.",
+        options: ["she met", "did she meet", "she had met", "met she"],
+        answer: 1,
+        explanation: "When “not only” begins a clause, subject–auxiliary inversion is used: “Not only did she meet…”"
+      }
+    ];
+
+    const state = { index: 0, score: 0, answered: false, answers: [] };
+
+    const questionCounter = document.getElementById("questionCounter");
+    const scoreText = document.getElementById("scoreText");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const levelTag = document.getElementById("levelTag");
+    const questionText = document.getElementById("questionText");
+    const optionsEl = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackExplanation = document.getElementById("feedbackExplanation");
+    const nextButton = document.getElementById("nextButton");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+
+    function renderQuestion() {
+      const current = questions[state.index];
+      state.answered = false;
+
+      questionCounter.textContent = `Question ${state.index + 1} of ${questions.length}`;
+      scoreText.textContent = `Score: ${state.score} / ${questions.length}`;
+      progressBar.setAttribute("aria-valuenow", String(state.index));
+      progressFill.style.width = `${(state.index / questions.length) * 100}%`;
+      levelTag.textContent = current.level;
+      questionText.textContent = current.question;
+      optionsEl.replaceChildren();
+      feedback.className = "feedback";
+      feedbackTitle.textContent = "";
+      feedbackExplanation.textContent = "";
+      nextButton.disabled = true;
+      nextButton.textContent = state.index === questions.length - 1 ? "See my result →" : "Next question →";
+
+      current.options.forEach((optionText, optionIndex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.setAttribute("aria-label", `Option ${String.fromCharCode(65 + optionIndex)}: ${optionText}`);
+        const letter = document.createElement("span");
+        letter.className = "letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + optionIndex);
+        const text = document.createElement("span");
+        text.textContent = optionText;
+        button.append(letter, text);
+        button.addEventListener("click", () => chooseAnswer(optionIndex));
+        optionsEl.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(selectedIndex) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const current = questions[state.index];
+      const isCorrect = selectedIndex === current.answer;
+      if (isCorrect) state.score += 1;
+      state.answers[state.index] = selectedIndex;
+
+      Array.from(optionsEl.children).forEach((button, index) => {
+        button.disabled = true;
+        if (index === current.answer) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("incorrect");
+      });
+
+      feedback.className = `feedback show ${isCorrect ? "good" : "bad"}`;
+      feedbackTitle.textContent = isCorrect ? "Correct! Well done." : "Not quite. Keep learning!";
+      feedbackExplanation.textContent = current.explanation;
+      scoreText.textContent = `Score: ${state.score} / ${questions.length}`;
+      progressBar.setAttribute("aria-valuenow", String(state.index + 1));
+      progressFill.style.width = `${((state.index + 1) / questions.length) * 100}%`;
+      nextButton.disabled = false;
+      nextButton.focus();
+    }
+
+    function showResults() {
+      quizView.hidden = true;
+      resultView.classList.add("show");
+      document.getElementById("finalScore").textContent = `${state.score}/${questions.length}`;
+      document.getElementById("correctCount").textContent = String(state.score);
+      document.getElementById("incorrectCount").textContent = String(questions.length - state.score);
+
+      let note;
+      if (state.score === 10) {
+        note = "Excellent work! You answered every question correctly. Keep challenging yourself with more advanced English.";
+      } else if (state.score >= 7) {
+        note = "Great effort! You show a good grasp of many B1–B2 structures. Review the explanations to strengthen the areas you missed.";
+      } else if (state.score >= 4) {
+        note = "Good start. Revisit the grammar and vocabulary explanations, then try again to build confidence.";
+      } else {
+        note = "Every attempt is progress. Review each explanation and practise a little every day. You can do it!";
+      }
+      document.getElementById("resultNote").textContent = note;
+      document.getElementById("restartButton").focus();
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (!state.answered) return;
+      if (state.index < questions.length - 1) {
+        state.index += 1;
+        renderQuestion();
+        questionText.setAttribute("tabindex", "-1");
+        questionText.focus();
+      } else {
+        showResults();
+      }
+    });
+
+    function restartQuiz() {
+      state.index = 0;
+      state.score = 0;
+      state.answered = false;
+      state.answers = [];
+      resultView.classList.remove("show");
+      quizView.hidden = false;
+      renderQuestion();
+      questionText.setAttribute("tabindex", "-1");
+      questionText.focus();
+    }
+
+    document.getElementById("restartButton").addEventListener("click", restartQuiz);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
